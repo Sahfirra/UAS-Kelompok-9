@@ -278,3 +278,5 @@ function tambahTransaksi(): void {
     console.log("\nTransaksi berhasil ditambahkan!");
     console.log("ID Transaksi: " + dataBaru.id);
 }
+
+tambahTransaksi();
