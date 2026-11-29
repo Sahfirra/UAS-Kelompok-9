@@ -1,3 +1,4 @@
+
 import * as readline from "readline-sync";
 
 
@@ -52,6 +53,37 @@ function inputAngka(
 
     return angka;
 }
+
+// MENU UTAMA
+function main(): void {
+    let pilihan: number = 0;
+    while (pilihan !== 2) {
+        console.log("\n================================");
+        console.log("       KASIR BENGKEL MOTOR");
+        console.log("================================");
+        console.log("1. Tambah Transaksi");
+        console.log("2. Keluar");
+        console.log("================================");
+
+        pilihan = inputAngka("Pilih menu: ", 1, 2);
+
+        // Menjalankan menu sesuai pilihan pengguna.
+        switch (pilihan) {
+            case 1:
+                tambahTransaksi();
+                break;
+
+            case 2:
+                console.log("Terima kasih telah menggunakan aplikasi.");
+                break;
+
+            default:
+                console.log("Pilihan tidak tersedia.");
+                break;
+        }
+    }
+}
+main();
 
 // MENGHITUNG BIAYA SERVICE
 function hitungBiayaService(tipeMotor: number, paket: number): number {
