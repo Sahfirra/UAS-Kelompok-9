@@ -244,4 +244,5 @@ function tambahTransaksi() {
     console.log("\nTransaksi berhasil ditambahkan!");
     console.log("ID Transaksi: " + dataBaru.id);
 }
+tambahTransaksi();
 //# sourceMappingURL=index.js.map
