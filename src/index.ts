@@ -56,16 +56,17 @@ function inputAngka(
 function main(): void {
     let pilihan: number = 0;
 
-    while (pilihan !== 3) {
+    while (pilihan !== 4) {
         console.log("\n================================");
         console.log("       KASIR BENGKEL MOTOR");
         console.log("================================");
         console.log("1. Tambah Transaksi");
-        console.log("2. Search Transaksi");
-        console.log("3. Keluar");
+        console.log("2. Read Seluruh Transaksi");
+        console.log("3. Search Transaksi");
+        console.log("4. Keluar");
         console.log("================================");
 
-        pilihan = inputAngka("Pilih menu: ", 1, 3);
+        pilihan = inputAngka("Pilih menu: ", 1, 4);
 
         switch (pilihan) {
             case 1:
@@ -73,10 +74,14 @@ function main(): void {
                 break;
 
             case 2:
-                searchTransaksi();
+                readTransaksi();
                 break;
 
             case 3:
+                searchTransaksi();
+                break;
+
+            case 4:
                 console.log("\nTerima kasih telah menggunakan aplikasi.");
                 console.log("Program selesai. Sampai jumpa!");
                 break;
@@ -444,6 +449,23 @@ function filterTransaksi(): void {
     console.log("\nJumlah transaksi ditemukan: " + hasilFilter.length);
 
     for (const transaksi of hasilFilter) {
+        cetakStruk(transaksi);
+    }
+}
+
+
+// READ - MENAMPILKAN SELURUH DATA TRANSAKSI
+function readTransaksi(): void {
+    console.log("\n========== DATA SELURUH TRANSAKSI ==========");
+
+    if (dataTransaksi.length === 0) {
+        console.log("Belum ada data transaksi!");
+        return;
+    }
+
+    console.log("Jumlah transaksi: " + dataTransaksi.length);
+
+    for (const transaksi of dataTransaksi) {
         cetakStruk(transaksi);
     }
 }
