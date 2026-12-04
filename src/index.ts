@@ -56,17 +56,18 @@ function inputAngka(
 function main(): void {
     let pilihan: number = 0;
 
-    while (pilihan !== 4) {
+    while (pilihan !== 5) {
         console.log("\n================================");
         console.log("       KASIR BENGKEL MOTOR");
         console.log("================================");
         console.log("1. Tambah Transaksi");
         console.log("2. Read Seluruh Transaksi");
         console.log("3. Search Transaksi");
-        console.log("4. Keluar");
+        console.log("4. Hapus Transaksi");
+        console.log("5. Keluar");
         console.log("================================");
 
-        pilihan = inputAngka("Pilih menu: ", 1, 4);
+        pilihan = inputAngka("Pilih menu: ", 1, 5);
 
         switch (pilihan) {
             case 1:
@@ -82,6 +83,10 @@ function main(): void {
                 break;
 
             case 4:
+                hapusTransaksi();
+                break;
+
+            case 5:
                 console.log("\nTerima kasih telah menggunakan aplikasi.");
                 console.log("Program selesai. Sampai jumpa!");
                 break;
@@ -467,6 +472,51 @@ function readTransaksi(): void {
 
     for (const transaksi of dataTransaksi) {
         cetakStruk(transaksi);
+    }
+}
+
+// DELETE - MENGHAPUS TRANSAKSI
+function hapusTransaksi(): void {
+    if (dataTransaksi.length === 0) {
+        console.log("Belum ada data transaksi!");
+        return;
+    }
+
+    console.log("\n========== HAPUS TRANSAKSI ==========");
+
+    const id: number = inputAngka("Masukkan ID transaksi: ", 1, nomorID - 1);
+
+    const index = dataTransaksi.findIndex(item => item.id === id);
+
+    if (index === -1) {
+        console.log("Transaksi tidak ditemukan!");
+        return;
+    }
+
+    const transaksi = dataTransaksi[index];
+
+if (transaksi === undefined) {
+    console.log("Transaksi tidak ditemukan!");
+    return;
+}
+
+console.log("ID: " + transaksi.id);
+console.log("Nama pelanggan: " + transaksi.nama);
+
+    let konfirmasi = readline.question("Yakin ingin menghapus? (Y/N): ")
+        .trim().toUpperCase();
+
+    while (konfirmasi !== "Y" && konfirmasi !== "N") {
+        console.log("Masukkan Y atau N!");
+        konfirmasi = readline.question("Konfirmasi (Y/N): ")
+            .trim().toUpperCase();
+    }
+
+    if (konfirmasi === "Y") {
+        dataTransaksi.splice(index, 1);
+        console.log("Transaksi berhasil dihapus!");
+    } else {
+        console.log("Penghapusan dibatalkan.");
     }
 }
 
