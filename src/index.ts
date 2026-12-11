@@ -109,19 +109,16 @@ function hitungTransaksi(transaksi: Transaksi): void {
         transaksi.jenisOli = "Tidak ada";
         transaksi.biayaOli = 0;
     } else {
-        switch (transaksi.jenisOli) {
-            case "Standard":
+        if (transaksi.jenisOli !== "Tidak ada") {
+            if (transaksi.jenisOli === "Standard") {
                 transaksi.biayaOli = 45000;
-                break;
-            case "Synthetic":
+            } else if (transaksi.jenisOli === "Synthetic") {
                 transaksi.biayaOli = 75000;
-                break;
-            case "Premium":
+            } else if (transaksi.jenisOli === "Premium") {
                 transaksi.biayaOli = 95000;
-                break;
-            default:
-                transaksi.biayaOli = 0;
-                break;
+            }
+        } else {
+            transaksi.biayaOli = 0;
         }
     }
 
@@ -132,12 +129,16 @@ function hitungTransaksi(transaksi: Transaksi): void {
     transaksi.diskon = 0;
 
     if (transaksi.member === true) {
-        if (transaksi.paketService === "Lengkap") {
+    if (transaksi.paketService === "Lengkap") {
+        if (transaksi.subtotal > 0) {
             transaksi.diskon = transaksi.subtotal * 0.10;
-        } else {
+        }
+    } else {
+        if (transaksi.subtotal > 0) {
             transaksi.diskon = transaksi.subtotal * 0.05;
         }
     }
+}
 
     // Menghitung total pembayaran
     transaksi.totalBayar = transaksi.subtotal - transaksi.diskon;
@@ -152,7 +153,6 @@ function pilihJenisOli(): string {
     console.log("4. Tidak ada - Rp0");
 
     const pilihanJenisOli = inputAngka("Pilih jenis oli: ", 1, 4);
-
     switch (pilihanJenisOli) {
         case 1:
             return "Standard";
@@ -169,7 +169,6 @@ function pilihJenisOli(): string {
 
 // INPUT DATA TRANSAKSI
 function inputDataTransaksi(transaksi: Transaksi, bagian: number): void {
-
     // Input nama pelanggan
     if (bagian === 0 || bagian === 1) {
         if (bagian !== 0) {
@@ -191,7 +190,6 @@ function inputDataTransaksi(transaksi: Transaksi, bagian: number): void {
         }
 
         const pilihanMotor = inputAngka("Pilih tipe motor: ", 1, 3);
-
         switch (pilihanMotor) {
             case 1:
                 transaksi.tipeMotor = "Bebek";
@@ -528,14 +526,15 @@ function hapusTransaksi(): void {
     console.log("ID: " + transaksi.id);
     console.log("Nama pelanggan: " + transaksi.nama);
 
-    let konfirmasi = readline.question("Yakin ingin menghapus? (Ya/Tidak): ")
-        .trim().toUpperCase();
-
-    while (konfirmasi !== "YA" && konfirmasi !== "TIDAK") {
-        console.log("Masukkan Ya atau Tidak!");
-        konfirmasi = readline.question("Konfirmasi (Ya/Tidak): ")
+    let konfirmasi: string;
+    do {
+        konfirmasi = readline.question("Yakin ingin menghapus? (Ya/Tidak): ")
             .trim().toUpperCase();
-    }
+
+        if (konfirmasi !== "YA" && konfirmasi !== "TIDAK") {
+            console.log("Masukkan Ya atau Tidak!");
+        }
+    } while (konfirmasi !== "YA" && konfirmasi !== "TIDAK");
 
     if (konfirmasi === "YA") {
         dataTransaksi.splice(index, 1);
