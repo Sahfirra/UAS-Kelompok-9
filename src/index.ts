@@ -1,12 +1,13 @@
+
 import * as readline from "readline-sync";
 
-// STRUKTUR DATA TRANSAKSI
 interface Transaksi {
     id: number;
     nama: string;
     tipeMotor: string;
     paketService: string;
     biayaService: number;
+    gantiOli: boolean;
     jenisOli: string;
     biayaOli: number;
     metodePembayaran: string;
@@ -32,19 +33,10 @@ function inputTeks(pesan: string): string {
     return hasil;
 }
 
-function inputAngka(
-    pesan: string,
-    minimal: number,
-    maksimal: number
-): number {
+function inputAngka(pesan: string, minimal: number, maksimal: number): number {
     let angka: number = Number(readline.question(pesan));
 
-    while (
-        isNaN(angka) ||
-        angka < minimal ||
-        angka > maksimal ||
-        angka % 1 !== 0
-    ) {
+    while (isNaN(angka) || angka < minimal || angka > maksimal || angka % 1 !== 0) {
         console.log("Input tidak valid! Masukkan angka yang benar.");
         angka = Number(readline.question(pesan));
     }
@@ -56,27 +48,37 @@ function inputAngka(
 function main(): void {
     let pilihan: number = 0;
 
-    while (pilihan !== 3) {
+    while (pilihan !== 6) {
         console.log("\n================================");
         console.log("       KASIR BENGKEL MOTOR");
         console.log("================================");
         console.log("1. Tambah Transaksi");
-        console.log("2. Read Detail Transaksi");
-        console.log("3. Keluar");
+        console.log("2. Read Seluruh Transaksi");
+        console.log("3. Search Transaksi");
+        console.log("4. Ubah Transaksi");
+        console.log("5. Hapus Transaksi");
+        console.log("6. Keluar");
         console.log("================================");
 
-        pilihan = inputAngka("Pilih menu: ", 1, 3);
+        pilihan = inputAngka("Pilih menu: ", 1, 6);
 
         switch (pilihan) {
             case 1:
                 tambahTransaksi();
                 break;
-
             case 2:
-                bacaDetailTransaksi();
+                readTransaksi();
                 break;
-
             case 3:
+                searchTransaksi();
+                break;
+            case 4:
+                ubahTransaksi();
+                break;
+            case 5:
+                hapusTransaksi();
+                break;
+            case 6:
                 console.log("\nTerima kasih telah menggunakan aplikasi.");
                 console.log("Program selesai. Sampai jumpa!");
                 break;
@@ -84,249 +86,219 @@ function main(): void {
     }
 }
 
-// MENGHITUNG BIAYA SERVICE
-function hitungBiayaService(tipeMotor: number, paket: number): number {
-    let biaya: number = 0;
+// MENGHITUNG BIAYA TRANSAKSI
+function hitungTransaksi(transaksi: Transaksi): void {
 
-    if (tipeMotor === 1) {
-        console.log("Tipe motor: Bebek");
-        if (paket === 1) {
-            biaya = 50000;
+    // Menghitung biaya service berdasarkan tipe motor dan paket
+    if (transaksi.tipeMotor === "Bebek" || transaksi.tipeMotor === "Matic") {
+        if (transaksi.paketService === "Ringan") {
+            transaksi.biayaService = 50000;
         } else {
-            biaya = 80000;
+            transaksi.biayaService = 80000;
         }
-    } else if (tipeMotor === 2) {
-        console.log("Tipe motor: Matic");
-        if (paket === 1) {
-            biaya = 50000;
+    } else if (transaksi.tipeMotor === "Sport") {
+        if (transaksi.paketService === "Ringan") {
+            transaksi.biayaService = 75000;
         } else {
-            biaya = 80000;
+            transaksi.biayaService = 110000;
         }
-    } else if (tipeMotor === 3) {
-        console.log("Tipe motor: Sport");
-        if (paket === 1) {
-            biaya = 75000;
-        } else {
-            biaya = 110000;
-        }
-    } else {
-        console.log("Pilihan motor tidak tersedia.");
     }
 
-    return biaya;
+    // Menghitung biaya oli berdasarkan jenis oli
+    if (transaksi.gantiOli === false) {
+        transaksi.jenisOli = "Tidak ada";
+        transaksi.biayaOli = 0;
+    } else {
+        switch (transaksi.jenisOli) {
+            case "Standard":
+                transaksi.biayaOli = 45000;
+                break;
+            case "Synthetic":
+                transaksi.biayaOli = 75000;
+                break;
+            case "Premium":
+                transaksi.biayaOli = 95000;
+                break;
+            default:
+                transaksi.biayaOli = 0;
+                break;
+        }
+    }
+
+    // Menghitung subtotal
+    transaksi.subtotal = transaksi.biayaService + transaksi.biayaOli;
+
+    // Menghitung diskon member
+    transaksi.diskon = 0;
+
+    if (transaksi.member === true) {
+        if (transaksi.paketService === "Lengkap") {
+            transaksi.diskon = transaksi.subtotal * 0.10;
+        } else {
+            transaksi.diskon = transaksi.subtotal * 0.05;
+        }
+    }
+
+    // Menghitung total pembayaran
+    transaksi.totalBayar = transaksi.subtotal - transaksi.diskon;
 }
 
-// MEMBUAT DATA TRANSAKSI
-function buatTransaksi(id: number): Transaksi {
-    console.log("\n========== INPUT TRANSAKSI ==========");
+// FUNGSI UNTUK MEMILIH JENIS OLI
+function pilihJenisOli(): string {
+    console.log("\nJenis Oli:");
+    console.log("1. Standard - Rp45.000");
+    console.log("2. Synthetic - Rp75.000");
+    console.log("3. Premium - Rp95.000");
+    console.log("4. Tidak ada - Rp0");
 
-    const nama: string = inputTeks("Nama pelanggan: ");
+    const pilihanJenisOli = inputAngka("Pilih jenis oli: ", 1, 4);
 
-    console.log("\nTipe Motor:");
-    console.log("1. Bebek");
-    console.log("2. Matic");
-    console.log("3. Sport");
-
-    const pilihanMotor: number = inputAngka("Pilih tipe motor: ", 1, 3);
-
-    let tipeMotor: string = "";
-
-    if (pilihanMotor === 1) {
-        tipeMotor = "Bebek";
-    } else if (pilihanMotor === 2) {
-        tipeMotor = "Matic";
-    } else {
-        tipeMotor = "Sport";
+    switch (pilihanJenisOli) {
+        case 1:
+            return "Standard";
+        case 2:
+            return "Synthetic";
+        case 3:
+            return "Premium";
+        case 4:
+            return "Tidak ada";
     }
 
-    // MEMILIH PAKET SERVICE
-    console.log("\nPaket Service:");
-    console.log("1. Basic");
-    console.log("2. Premium");
+    return "Tidak ada";
+}
 
-    const pilihanPaket: number = inputAngka("Pilih paket: ", 1, 2);
+// INPUT DATA TRANSAKSI
+function inputDataTransaksi(transaksi: Transaksi, bagian: number): void {
 
-    let paketService: string = "";
+    // Input nama pelanggan
+    if (bagian === 0 || bagian === 1) {
+        if (bagian !== 0) {
+            console.log("\nNama pelanggan saat ini: " + transaksi.nama);
+        }
 
-    if (pilihanPaket === 1) {
-        paketService = "Ringan";
-    } else {
-        paketService = "Lengkap";
+        transaksi.nama = inputTeks("Nama pelanggan: ");
     }
 
-    const biayaService: number = hitungBiayaService(
-        pilihanMotor,
-        pilihanPaket
-    );
+    // Input tipe motor
+    if (bagian === 0 || bagian === 2) {
+        console.log("\nTipe Motor:");
+        console.log("1. Bebek");
+        console.log("2. Matic");
+        console.log("3. Sport");
 
-    // MEMILIH OLI
-    console.log("\nGanti oli?");
-    console.log("1. Ya");
-    console.log("2. Tidak");
+        if (bagian !== 0) {
+            console.log("Tipe motor saat ini: " + transaksi.tipeMotor);
+        }
 
-    const pilihanOli: number = inputAngka("Pilihan: ", 1, 2);
+        const pilihanMotor = inputAngka("Pilih tipe motor: ", 1, 3);
 
-    let jenisOli: string = "Tidak ada";
-    let biayaOli: number = 0;
-
-    if (pilihanOli === 1) {
-        console.log("\nJenis Oli:");
-        console.log("1. Standard - Rp45.000");
-        console.log("2. Synthetic - Rp75.000");
-        console.log("3. Premium - Rp95.000");
-
-        const pilihanJenis: number = inputAngka("Pilih jenis oli: ", 1, 3);
-
-        switch (pilihanJenis) {
+        switch (pilihanMotor) {
             case 1:
-                jenisOli = "Standard";
-                biayaOli = 45000;
+                transaksi.tipeMotor = "Bebek";
                 break;
-
             case 2:
-                jenisOli = "Synthetic";
-                biayaOli = 75000;
+                transaksi.tipeMotor = "Matic";
                 break;
-
             case 3:
-                jenisOli = "Premium";
-                biayaOli = 95000;
+                transaksi.tipeMotor = "Sport";
                 break;
         }
     }
 
-    // MEMILIH METODE PEMBAYARAN
-    console.log("\nMetode Pembayaran:");
-    console.log("1. Tunai");
-    console.log("2. Transfer");
+    // Input paket service
+    if (bagian === 0 || bagian === 3) {
+        console.log("\nPaket Service:");
+        console.log("1. Ringan");
+        console.log("2. Lengkap");
 
-    const pilihanPembayaran: number = inputAngka(
-        "Pilih metode pembayaran: ",
-        1,
-        2
-    );
+        if (bagian !== 0) {
+            console.log("Paket saat ini: " + transaksi.paketService);
+        }
 
-    let metodePembayaran: string = "";
-
-    if (pilihanPembayaran === 1) {
-        metodePembayaran = "Tunai";
-    } else {
-        metodePembayaran = "Transfer";
+        const pilihanPaket = inputAngka("Pilih paket service: ", 1, 2);
+        transaksi.paketService = pilihanPaket === 1 ? "Ringan" : "Lengkap";
     }
 
-    // MEMILIH STATUS MEMBER
-    console.log("\nStatus Member:");
-    console.log("1. Member");
-    console.log("2. Bukan member");
+    // Input ganti oli dan jenis oli
+    if (bagian === 0 || bagian === 4) {
+        console.log("\nGanti oli?");
+        console.log("1. Ya");
+        console.log("2. Tidak");
 
-    const pilihanMember: number = inputAngka("Pilihan: ", 1, 2);
+        if (bagian !== 0) {
+            console.log("Pilihan saat ini: " + (transaksi.gantiOli ? "Ya" : "Tidak"));
+        }
 
-    let member: boolean = false;
+        const pilihanGantiOli = inputAngka("Pilihan: ", 1, 2);
+        transaksi.gantiOli = pilihanGantiOli === 1;
 
-    if (pilihanMember === 1) {
-        member = true;
-    }
-
-    // MENGHITUNG SUBTOTAL
-    let subtotal: number = biayaService;
-    subtotal += biayaOli;
-
-    // MENGHITUNG DISKON MEMBER
-    let diskon: number = 0;
-
-    if (member === true) {
-        if (subtotal > 0) {
-            if (pilihanPaket === 2) {
-                console.log("Diskon member 10% untuk paket lengkap.");
-                diskon += subtotal * 0.10;
-            } else {
-                console.log("Diskon member 5%.");
-                diskon += subtotal * 0.05;
-            }
+        if (transaksi.gantiOli === false) {
+            transaksi.jenisOli = "Tidak ada";
+        } else {
+            transaksi.jenisOli = pilihJenisOli();
         }
     }
 
-    // MENGHITUNG TOTAL PEMBAYARAN
-    let totalBayar: number = subtotal;
-    totalBayar -= diskon;
+    // Input metode pembayaran
+    if (bagian === 0 || bagian === 5) {
+        console.log("\nMetode Pembayaran:");
+        console.log("1. Tunai");
+        console.log("2. Transfer");
 
-    // MENYUSUN DATA TRANSAKSI
+        if (bagian !== 0) {
+            console.log("Metode saat ini: " + transaksi.metodePembayaran);
+        }
+
+        const pilihanPembayaran = inputAngka("Pilih metode pembayaran: ", 1, 2);
+        transaksi.metodePembayaran = pilihanPembayaran === 1 ? "Tunai" : "Transfer";
+    }
+
+    // Input status member
+    if (bagian === 0 || bagian === 6) {
+        console.log("\nStatus Member:");
+        console.log("1. Member");
+        console.log("2. Bukan member");
+
+        if (bagian !== 0) {
+            console.log("Status saat ini: " + (transaksi.member ? "Member" : "Bukan Member"));
+        }
+
+        const pilihanMember = inputAngka("Pilih status: ", 1, 2);
+        transaksi.member = pilihanMember === 1;
+    }
+
+    // Menghitung ulang seluruh transaksi
+    hitungTransaksi(transaksi);
+}
+
+// MEMBUAT DATA TRANSAKSI BARU
+function buatTransaksi(id: number): Transaksi {
     const transaksiBaru: Transaksi = {
         id: id,
-        nama: nama,
-        tipeMotor: tipeMotor,
-        paketService: paketService,
-        biayaService: biayaService,
-        jenisOli: jenisOli,
-        biayaOli: biayaOli,
-        metodePembayaran: metodePembayaran,
-        member: member,
-        subtotal: subtotal,
-        diskon: diskon,
-        totalBayar: totalBayar
+        nama: "",
+        tipeMotor: "",
+        paketService: "",
+        biayaService: 0,
+        gantiOli: false,
+        jenisOli: "Tidak ada",
+        biayaOli: 0,
+        metodePembayaran: "",
+        member: false,
+        subtotal: 0,
+        diskon: 0,
+        totalBayar: 0
     };
+
+    console.log("\n========== INPUT TRANSAKSI ==========");
+    inputDataTransaksi(transaksiBaru, 0);
 
     return transaksiBaru;
 }
 
-// CREATE - MENAMBAHKAN TRANSAKSI
-function tambahTransaksi(): void {
-    const dataBaru: Transaksi = buatTransaksi(nomorID);
-
-    dataTransaksi.push(dataBaru);
-    nomorID += 1;
-
+// MENAMPILKAN STRUK TRANSAKSI
+function cetakStruk(transaksi: Transaksi): void {
     console.log("\n========================================");
     console.log("           STRUK TRANSAKSI");
-    console.log("========================================");
-    console.log("ID Transaksi       : " + dataBaru.id);
-    console.log("Nama Pelanggan     : " + dataBaru.nama);
-    console.log("----------------------------------------");
-    console.log("Tipe Motor         : " + dataBaru.tipeMotor);
-    console.log("Paket Service      : " + dataBaru.paketService);
-    console.log("Biaya Service      : Rp" + dataBaru.biayaService.toLocaleString("id-ID"));
-    console.log("Jenis Oli          : " + dataBaru.jenisOli);
-    console.log("Biaya Oli          : Rp" + dataBaru.biayaOli.toLocaleString("id-ID"));
-    console.log("----------------------------------------");
-    console.log("Metode Pembayaran  : " + dataBaru.metodePembayaran);
-    console.log("Status Member      : " + (dataBaru.member ? "Member" : "Bukan Member"));
-    console.log("----------------------------------------");
-    console.log("Subtotal           : Rp" + dataBaru.subtotal.toLocaleString("id-ID"));
-    console.log("Diskon             : Rp" + dataBaru.diskon.toLocaleString("id-ID"));
-    console.log("----------------------------------------");
-    console.log("TOTAL BAYAR        : Rp" + dataBaru.totalBayar.toLocaleString("id-ID"));
-    console.log("========================================");
-    console.log("       TERIMA KASIH TELAH SERVICE");
-    console.log("========================================");
-}
-
-// READ - MELIHAT DETAIL TRANSAKSI BERDASARKAN ID
-function bacaDetailTransaksi(): void {
-    console.log("\n========== READ DETAIL TRANSAKSI ==========");
-
-    if (dataTransaksi.length === 0) {
-        console.log("Belum ada data transaksi!");
-        return;
-    }
-
-    const idCari: number = inputAngka(
-        "Masukkan ID transaksi yang ingin dicari: ",
-        1,
-        nomorID - 1
-    );
-
-    // MENCARI DATA TRANSAKSI MENGGUNAKAN FIND()
-    const transaksi: Transaksi | undefined = dataTransaksi.find(
-        (item) => item.id === idCari
-    );
-
-    if (transaksi === undefined) {
-        console.log("Transaksi dengan ID " + idCari + " tidak ditemukan!");
-        return;
-    }
-
-    console.log("\n========================================");
-    console.log("        DETAIL DATA TRANSAKSI");
     console.log("========================================");
     console.log("ID Transaksi       : " + transaksi.id);
     console.log("Nama Pelanggan     : " + transaksi.nama);
@@ -334,6 +306,7 @@ function bacaDetailTransaksi(): void {
     console.log("Tipe Motor         : " + transaksi.tipeMotor);
     console.log("Paket Service      : " + transaksi.paketService);
     console.log("Biaya Service      : Rp" + transaksi.biayaService.toLocaleString("id-ID"));
+    console.log("Ganti Oli          : " + (transaksi.gantiOli ? "Ya" : "Tidak"));
     console.log("Jenis Oli          : " + transaksi.jenisOli);
     console.log("Biaya Oli          : Rp" + transaksi.biayaOli.toLocaleString("id-ID"));
     console.log("----------------------------------------");
@@ -345,6 +318,231 @@ function bacaDetailTransaksi(): void {
     console.log("----------------------------------------");
     console.log("TOTAL BAYAR        : Rp" + transaksi.totalBayar.toLocaleString("id-ID"));
     console.log("========================================");
+    console.log("       TERIMA KASIH TELAH SERVICE");
+    console.log("========================================");
+}
+
+// CREATE - MENAMBAHKAN TRANSAKSI
+function tambahTransaksi(): void {
+    const dataBaru: Transaksi = buatTransaksi(nomorID);
+
+    dataTransaksi.push(dataBaru);
+    nomorID += 1;
+
+    console.log("\nTransaksi berhasil ditambahkan!");
+    cetakStruk(dataBaru);
+}
+
+// SEARCH - MELIHAT DETAIL ATAU FILTER TRANSAKSI
+function searchTransaksi(): void {
+    console.log("\n========== SEARCH TRANSAKSI ==========");
+    console.log("1. Cari berdasarkan ID");
+    console.log("2. Filter Transaksi");
+    console.log("3. Kembali");
+    console.log("====================================");
+
+    const pilihan = inputAngka("Pilih menu: ", 1, 3);
+
+    if (pilihan === 3) {
+        return;
+    }
+
+    if (dataTransaksi.length === 0) {
+        console.log("Belum ada data transaksi!");
+        return;
+    }
+
+    if (pilihan === 1) {
+        const idCari = inputAngka("Masukkan ID transaksi: ", 1, nomorID - 1);
+        const transaksi = dataTransaksi.find((item) => item.id === idCari);
+
+        if (transaksi === undefined) {
+            console.log("Transaksi tidak ditemukan!");
+            return;
+        }
+
+        cetakStruk(transaksi);
+    } else {
+        filterTransaksi();
+    }
+}
+
+// FILTER TRANSAKSI
+function filterTransaksi(): void {
+    console.log("\n========== FILTER TRANSAKSI ==========");
+    console.log("1. Tipe Motor");
+    console.log("2. Paket Service");
+    console.log("3. Jenis Oli");
+    console.log("4. Status Member");
+    console.log("======================================");
+
+    const pilihan = inputAngka("Pilih filter: ", 1, 4);
+    let hasilFilter: Transaksi[] = [];
+
+    switch (pilihan) {
+        case 1: {
+            console.log("\n1. Bebek\n2. Matic\n3. Sport");
+            const pilihMotor = inputAngka("Pilih tipe motor: ", 1, 3);
+            let tipe = "";
+
+            switch (pilihMotor) {
+                case 1:
+                    tipe = "Bebek";
+                    break;
+                case 2:
+                    tipe = "Matic";
+                    break;
+                case 3:
+                    tipe = "Sport";
+                    break;
+            }
+
+            hasilFilter = dataTransaksi.filter((item) => item.tipeMotor === tipe);
+            break;
+        }
+
+        case 2: {
+            console.log("\n1. Ringan\n2. Lengkap");
+            const pilihPaket = inputAngka("Pilih paket: ", 1, 2);
+            const paket = pilihPaket === 1 ? "Ringan" : "Lengkap";
+
+            hasilFilter = dataTransaksi.filter((item) => item.paketService === paket);
+            break;
+        }
+
+        case 3: {
+            const oli = pilihJenisOli();
+
+            hasilFilter = dataTransaksi.filter((item) => item.jenisOli === oli);
+            break;
+        }
+
+        case 4: {
+            console.log("\n1. Member\n2. Bukan Member");
+            const pilihMember = inputAngka("Pilih status: ", 1, 2);
+
+            hasilFilter = dataTransaksi.filter((item) => item.member === (pilihMember === 1));
+            break;
+        }
+    }
+
+    if (hasilFilter.length === 0) {
+        console.log("\nTransaksi tidak ditemukan!");
+        return;
+    }
+
+    console.log("\nJumlah transaksi ditemukan: " + hasilFilter.length);
+
+    for (const transaksi of hasilFilter) {
+        cetakStruk(transaksi);
+    }
+}
+
+// READ - MENAMPILKAN SELURUH DATA TRANSAKSI
+function readTransaksi(): void {
+    console.log("\n========== DATA SELURUH TRANSAKSI ==========");
+
+    if (dataTransaksi.length === 0) {
+        console.log("Belum ada data transaksi!");
+        return;
+    }
+
+    console.log("Jumlah transaksi: " + dataTransaksi.length);
+
+    for (const transaksi of dataTransaksi) {
+        cetakStruk(transaksi);
+    }
+}
+
+// UPDATE - MENGUBAH TRANSAKSI
+function ubahTransaksi(): void {
+    if (dataTransaksi.length === 0) {
+        console.log("Belum ada data transaksi!");
+        return;
+    }
+
+    console.log("\n========== UBAH TRANSAKSI ==========");
+
+    for (const item of dataTransaksi) {
+        console.log("ID: " + item.id + " - " + item.nama);
+    }
+
+    const id = inputAngka("Masukkan ID transaksi: ", 1, nomorID - 1);
+    const transaksi = dataTransaksi.find((item) => item.id === id);
+
+    if (transaksi === undefined) {
+        console.log("Transaksi tidak ditemukan!");
+        return;
+    }
+
+    let pilihan = 0;
+
+    while (pilihan !== 7) {
+        console.log("\n========== MENU UPDATE ==========");
+        console.log("1. Nama Pelanggan");
+        console.log("2. Tipe Motor");
+        console.log("3. Paket Service");
+        console.log("4. Ganti Oli");
+        console.log("5. Metode Pembayaran");
+        console.log("6. Status Member");
+        console.log("7. Selesai Update");
+        console.log("=================================");
+
+        pilihan = inputAngka("Pilih data yang ingin diubah: ", 1, 7);
+
+        if (pilihan !== 7) {
+            inputDataTransaksi(transaksi, pilihan);
+            console.log("\nData berhasil diperbarui!");
+        } else {
+            console.log("\nProses update selesai!");
+        }
+    }
+
+    cetakStruk(transaksi);
+}
+
+// DELETE - MENGHAPUS TRANSAKSI
+function hapusTransaksi(): void {
+    if (dataTransaksi.length === 0) {
+        console.log("Belum ada data transaksi!");
+        return;
+    }
+
+    console.log("\n========== HAPUS TRANSAKSI ==========");
+
+    const id = inputAngka("Masukkan ID transaksi: ", 1, nomorID - 1);
+    const index = dataTransaksi.findIndex((item) => item.id === id);
+
+    if (index === -1) {
+        console.log("Transaksi tidak ditemukan!");
+        return;
+    }
+
+    const transaksi = dataTransaksi[index];
+
+    if (transaksi === undefined) {
+        console.log("Transaksi tidak ditemukan!");
+        return;
+    }
+
+    console.log("ID: " + transaksi.id);
+    console.log("Nama pelanggan: " + transaksi.nama);
+
+    let konfirmasi = readline.question("Yakin ingin menghapus? (Ya/Tidak): ")
+        .trim().toUpperCase();
+
+    while (konfirmasi !== "YA" && konfirmasi !== "TIDAK") {
+        console.log("Masukkan Ya atau Tidak!");
+        konfirmasi = readline.question("Konfirmasi (Ya/Tidak): ")
+            .trim().toUpperCase();
+    }
+
+    if (konfirmasi === "YA") {
+        dataTransaksi.splice(index, 1);
+        console.log("Transaksi berhasil dihapus!");
+    } else {
+        console.log("Penghapusan dibatalkan.");
+    }
 }
 
 main();
